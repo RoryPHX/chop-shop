@@ -1,0 +1,25 @@
+# test output and local tooling
+tests/out/
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+
+# editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# secrets: never commit these
+.env
+.env.*
+*.pem
+*.key
+*.p12
+.dev.vars
+.wrangler/
+
+# generated test pictures (see tests/make_fixtures.py)
+tests/fixtures/*.png
+tests/fixtures/*.jpg

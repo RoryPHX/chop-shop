@@ -1,0 +1,4 @@
+All rights reserved. Phoenix Motorworx.
+
+The files in this folder (badge.svg, favicon.svg, avatar.svg) are brand art and are NOT covered by the
+Apache-2.0 license in the repository root. See ../../BRAND.md.

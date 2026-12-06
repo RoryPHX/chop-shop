@@ -1,0 +1,16 @@
+Chop Shop
+Copyright 2026 Phoenix Motorworx
+https://phoenix-motorworx.com/chop-shop
+
+This product includes software developed at Phoenix Motorworx (https://phoenix-motorworx.com).
+
+Code: Apache License 2.0 (LICENSE).
+Brand: the names Phoenix Motorworx, PMW and Chop Shop and the art in src/brand/ are NOT licensed under the
+Apache License. All rights reserved. Section 6 of the License grants no right to use these names or marks.
+See BRAND.md and src/brand/LICENSE.txt.
+
+This product includes third-party software:
+  - JSZip v3.10.2, MIT (or GPLv3, used here under MIT). (c) 2009-2016 Stuart Knightley, David Duponchel,
+    Franz Buchinger, Antonio Afonso. Includes pako, MIT, (c) 2014-2017 Vitaly Puzrin and Andrei Tuputcyn.
+  - PMW Display, a Modified Version of Metal Mania (c) 2012 Open Window, SIL Open Font License 1.1.
+Full texts: THIRD_PARTY_LICENSES.md and licenses/.

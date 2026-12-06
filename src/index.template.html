@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!-- Chop Shop. Copyright 2026 Phoenix Motorworx. Licensed under the Apache License, Version 2.0 (see LICENSE). SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <!-- The page never talks to the network; this makes the browser enforce it. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Chop Shop by Phoenix Motorworx: cut one picture into a swipe-through strip post for X, or line up to 20 pictures as one post or a thread. Runs offline in your browser.">
+  <title>Chop Shop · Phoenix Motorworx</title>
+  <link rel="icon" href="@@BRAND_FAVICON@@">
+  <style>
+@@STYLES@@
+  </style>
+</head>
+<body>
+  <noscript><p class="noscript">Chop Shop needs JavaScript. It runs entirely in your browser and sends nothing anywhere.</p></noscript>
+  <header class="topbar">
+    <div class="brandrow">
+@@BRAND_BADGE@@
+      <div class="wm">
+        <p class="kicker">Phoenix Motorworx</p>
+        <h1 data-text="Chop Shop"><span class="cut" aria-hidden="true"></span>Chop Shop</h1>
+        <p class="tag" id="mode-tag">Turn one picture into a swipe-through post on X. Each photo is a thin strip of the same illustration.</p>
+      </div>
+      <span class="plate">Bay 02 · X strips</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <aside class="card" id="controls">
+      <div class="seg" id="mode-seg" role="radiogroup" aria-label="Mode">
+        <button type="button" role="radio" aria-checked="true" data-value="chop">Chop one</button>
+        <button type="button" role="radio" aria-checked="false" data-value="set">Build a set</button>
+      </div>
+
+      <div class="set-warn cs-notice" id="cs-notice" role="status" aria-live="polite" hidden>
+        <span id="cs-notice-text"></span>
+        <button type="button" class="cs-notice-close" id="cs-notice-close" aria-label="Dismiss message">✕</button>
+      </div>
+
+      <div id="chop-mode">
+        <label class="drop" id="drop" for="file-input">
+          <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <strong>Drop a picture here</strong>
+          <span>or click to choose a PNG, JPG, or WebP</span>
+          <img class="thumb" id="source-thumb" alt="" hidden>
+          <input id="file-input" class="file-input" type="file" accept="image/*">
+        </label>
+        <div class="field">
+          <label class="lbl" for="count">Strips <output id="count-out" for="count">20</output></label>
+          <input id="count" type="range" min="2" max="20" step="1" value="20">
+        </div>
+
+        <div class="field">
+          <div class="lbl">Direction</div>
+          <div class="seg" id="dir-seg" role="radiogroup" aria-label="Direction">
+            <button type="button" role="radio" aria-checked="true" data-value="vertical">Vertical</button>
+            <button type="button" role="radio" aria-checked="false" data-value="horizontal">Horizontal</button>
+          </div>
+          <p class="hint">Vertical cuts left to right. Horizontal cuts top to bottom.</p>
+        </div>
+
+        <div class="field">
+          <div class="lbl">Fill for empty padding</div>
+          <div class="seg teal" id="fill-seg" role="radiogroup" aria-label="Fill">
+            <button type="button" role="radio" aria-checked="true" data-value="black">Black</button>
+            <button type="button" role="radio" aria-checked="false" data-value="white">White</button>
+            <button type="button" role="radio" aria-checked="false" data-value="none">None</button>
+          </div>
+          <p class="hint">None keeps the padding transparent.</p>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="padding">Padding <output id="pad-out" for="padding">20%</output></label>
+          <input id="padding" type="range" min="0" max="100" step="1" value="20">
+          <p class="hint" id="pad-hint">Adds empty space around the picture so the first and last strips can be mostly fill.</p>
+        </div>
+
+        <button type="button" id="download" disabled>Download zip</button>
+        <p class="meta" id="export-meta">Each strip is saved as a PNG, all the same size, with the long edge set to 2048 pixels.</p>
+      </div>
+
+      <div id="set-mode" hidden>
+        <div class="field" style="margin-top:0">
+          <div class="lbl">Source</div>
+          <div class="seg" id="set-source" role="radiogroup" aria-label="Source">
+            <button type="button" role="radio" aria-checked="true" data-value="separate">Separate pictures</button>
+            <button type="button" role="radio" aria-checked="false" data-value="one">One big picture</button>
+          </div>
+        </div>
+
+        <div id="set-separate-controls">
+          <div class="field">
+            <label class="drop" id="set-drop" for="set-files">
+              <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+              <strong>Drop up to 20 pictures</strong>
+              <span>or click to add more PNG, JPG, or WebP files</span>
+              <input id="set-files" class="file-input" type="file" multiple accept="image/*">
+            </label>
+            <p class="set-warn" id="set-limit-msg" role="status" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="field">
+            <div class="lbl">Frame</div>
+            <div class="seg teal quad" id="set-frame" role="radiogroup" aria-label="Frame">
+              <button type="button" role="radio" aria-checked="true" data-value="asis">As is</button>
+              <button type="button" role="radio" aria-checked="false" data-value="1:1">Square 1:1</button>
+              <button type="button" role="radio" aria-checked="false" data-value="4:5">4:5</button>
+              <button type="button" role="radio" aria-checked="false" data-value="16:9">16:9</button>
+            </div>
+            <p class="hint">Centre-crops every shot to the same ratio. Long edge caps at 2048 px, never upscaled.</p>
+          </div>
+        </div>
+
+        <div id="set-one-controls" hidden>
+          <div class="field">
+            <label class="drop" id="set-one-drop" for="set-one">
+              <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+              <strong>Drop one big picture</strong>
+              <span>or click to pick a PNG, JPG, or WebP</span>
+              <img class="thumb" id="set-one-thumb" alt="" hidden>
+              <input id="set-one" class="file-input" type="file" accept="image/*">
+            </label>
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="set-count">Strips <output id="set-count-out" for="set-count">20</output></label>
+            <input id="set-count" type="range" min="2" max="20" step="1" value="20">
+          </div>
+
+          <div class="field">
+            <div class="lbl">Width curve</div>
+            <div class="seg teal" id="set-curve" role="radiogroup" aria-label="Width curve">
+              <button type="button" role="radio" aria-checked="true" data-value="even">Even</button>
+              <button type="button" role="radio" aria-checked="false" data-value="reveal">Reveal</button>
+            </div>
+            <p class="hint">Reveal slices thin on the edges and blows open in the middle.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="lbl">Format</div>
+          <div class="seg" id="set-format" role="radiogroup" aria-label="Format">
+            <button type="button" role="radio" aria-checked="true" data-value="png">PNG</button>
+            <button type="button" role="radio" aria-checked="false" data-value="jpg">JPG</button>
+          </div>
+          <p class="hint">JPG exports at 92% quality for smaller files under X's 5 MB cap.</p>
+        </div>
+
+        <div class="field">
+          <div class="lbl">Post layout</div>
+          <div class="seg teal" id="set-layout" role="radiogroup" aria-label="Post layout">
+            <button type="button" role="radio" aria-checked="true" data-value="one-post">One post (up to 20)</button>
+            <button type="button" role="radio" aria-checked="false" data-value="thread-of-4s">Thread of 4s</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="set-text">Post text <span class="set-counter" id="set-text-count">0 / 280</span></label>
+          <textarea id="set-text" maxlength="280" placeholder="Write the lead post copy..."></textarea>
+          <label class="set-check" id="set-numbering-wrap" hidden>
+            <input type="checkbox" id="set-numbering" checked>
+            <span>Number the posts (1/5, 2/5…)</span>
+          </label>
+        </div>
+
+        <button type="button" id="set-download" disabled>Download set zip</button>
+        <p class="set-warn" id="set-size-warn" role="alert" hidden></p>
+        <p class="meta" id="set-export-meta">Add 1 to 20 pictures, or drop one big picture to slice.</p>
+      </div>
+    </aside>
+
+    <section>
+      <div id="chop-results">
+        <div class="card">
+          <h2>All strips <span class="bay">CUT LIST</span></h2>
+          <div class="film-wrap">
+            <div class="film empty" id="film">Drop in a picture to see the strips.</div>
+          </div>
+        </div>
+        <div class="card swipe-card">
+          <h2>Swipe preview <span class="bay">TEST DRIVE</span></h2>
+          <div id="swipe-box" class="swipe empty">The swipe view will show one strip at a time.</div>
+        </div>
+      </div>
+
+      <div id="set-results" hidden>
+        <div class="card">
+          <h2>Set order <span class="bay">LINE-UP</span></h2>
+          <div id="set-separate-view">
+            <div class="set-bar" id="set-list-actions">
+              <span class="set-count-pill" id="set-count-badge">0 / 20 pictures</span>
+              <button type="button" class="mini-btn" id="set-sort" aria-label="Sort by name, using the file names" disabled>Sort by name</button>
+              <button type="button" class="mini-btn" id="set-reverse" aria-label="Reverse picture order" disabled>Reverse</button>
+              <button type="button" class="mini-btn danger" id="set-clear" aria-label="Clear all pictures" disabled>Clear all</button>
+            </div>
+            <div class="set-list empty" id="set-list">Drop up to 20 pictures on the left to build the line-up.</div>
+          </div>
+          <div id="set-one-view" hidden>
+            <div class="film-wrap">
+              <div class="set-slice-row empty" id="set-slice-row">Drop one big picture on the left to see the cut.</div>
+            </div>
+            <p class="set-slice-meta" id="set-slice-meta" hidden></p>
+          </div>
+        </div>
+
+        <div class="card swipe-card">
+          <h2>Thread preview <span class="bay">TEST DRIVE</span></h2>
+          <p class="x-summary" id="set-preview-summary" hidden></p>
+          <div id="set-preview" class="swipe empty">Add pictures to preview how they land on X.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="credits">
+    <b>Chop Shop</b> · <a href="https://phoenix-motorworx.com" target="_blank" rel="noopener">Phoenix Motorworx</a>. Runs offline, nothing leaves this page.
+    Display type: PMW Display, a Modified Version of Metal Mania © 2012 Open Window, SIL Open Font License 1.1 (full text in the page source).
+    Zip export: JSZip v3.10.2, MIT (with pako, MIT).
+  </footer>
+
+  <script>
+@@JSZIP@@
+  </script>
+  <script>
+@@COMMON_JS@@
+  </script>
+  <script>
+@@CHOP_JS@@
+  </script>
+  <script>
+@@SET_JS@@
+  </script>
+</body>
+</html>
+
